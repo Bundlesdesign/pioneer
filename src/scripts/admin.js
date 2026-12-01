@@ -1,10 +1,10 @@
-import { app, isFirebaseConfigured, isAdminEmail } from "../firebase.js";
+import { app, firebaseConfigError, isFirebaseConfigured, isAdminEmail } from "../firebase.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import { getDatabase, ref, onValue, update, remove, get, set } from "firebase/database";
 import { sendEmailNotification } from "../utils/email-notifications.js";
 
 export function mountPage() {
-  const ADMIN_EMAIL = "admin@gmail.com";
+  const ADMIN_EMAIL = "admin@auth.com";
 
     const auth = isFirebaseConfigured ? getAuth(app) : null;
     const db = isFirebaseConfigured ? getDatabase(app) : null;
@@ -67,7 +67,7 @@ export function mountPage() {
       $("loginError").classList.add("hidden");
 
       if (!auth) {
-        $("loginError").textContent = "Firebase is not configured. Add your Firebase project settings to src/firebase.js.";
+        $("loginError").textContent = firebaseConfigError;
         $("loginError").classList.remove("hidden");
         return;
       }
@@ -116,7 +116,7 @@ export function mountPage() {
         }
       });
     } else {
-      $("loginError").textContent = "Firebase is not configured. Add your Firebase project settings to src/firebase.js.";
+      $("loginError").textContent = firebaseConfigError;
       $("loginError").classList.remove("hidden");
     }
   

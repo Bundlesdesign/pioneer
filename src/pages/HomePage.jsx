@@ -139,7 +139,7 @@ export default function HomePage() {
 
         <div className="flex items-center justify-between mb-2">
           <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--ink)]/45">Statement · July</p>
-          <span className="flex items-center gap-1.5 text-[11px] font-mono px-3 py-1.5 rounded-full" style={{color: 'var(--leaf)', background: 'rgba(37,99,200,.08)'}}>
+          <span className="flex items-center gap-1.5 text-[11px] font-mono px-3 py-1.5 rounded-full" style={{color: 'var(--leaf)', background: 'rgba(47,125,105,.08)'}}>
             <span className="w-1.5 h-1.5 rounded-full pulse-dot" style={{background: 'var(--leaf-bright)'}}></span>
             +<span className="countup" data-target="12.4" data-decimals="1">0</span>%
           </span>
@@ -328,7 +328,7 @@ export default function HomePage() {
 
         {/* front card — deliberately stays a dark forest card in both themes, like a physical card mockup */}
         <div id="cardVisual" className="relative rounded-2xl aspect-[1.586] p-7 sm:p-8 flex flex-col justify-between"
-             style={{background: 'linear-gradient(135deg, var(--forest) 0%, var(--forest-2) 55%, #0C2545 100%)', boxShadow: '0 40px 70px -25px rgba(16,43,78,.45)', color: 'var(--onDark)'}}>
+             style={{background: 'linear-gradient(135deg, var(--forest) 0%, var(--forest-2) 55%, #0B2420 100%)', boxShadow: '0 40px 70px -25px rgba(21,63,56,.45)', color: 'var(--onDark)'}}>
 
           <div className="flex items-start justify-between">
             <span className="font-serif italic-serif text-xl tracking-tight">PioneerBank</span>

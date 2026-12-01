@@ -124,7 +124,7 @@ export default function LoginPage() {
 
         {/* ---------- RESET SENT CONFIRMATION ---------- */}
         <div id="sentPanel" className="panel-swap panel-hidden text-center">
-          <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-6" style={{background: 'rgba(37,99,200,.1)'}}>
+          <div className="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-6" style={{background: 'rgba(47,125,105,.1)'}}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 6.5 12 13l8-6.5M4 6.5h16v11H4v-11Z" stroke="var(--leaf)" strokeWidth="1.6" strokeLinejoin="round"/></svg>
           </div>
           <h1 className="font-serif font-medium text-3xl tracking-tight mb-2">Check your email.</h1>

@@ -4,21 +4,31 @@ const env = import.meta.env;
 
 export const firebaseConfig = {
 
-  apiKey: env.VITE_FIREBASE_API_KEY || "AIzaSyCrBn-SGY7W0m1z0O7wtCq2OAl_eNSkSmA",
+  apiKey: env.VITE_FIREBASE_API_KEY,
   authDomain: env.VITE_FIREBASE_AUTH_DOMAIN,
   databaseURL: env.VITE_FIREBASE_DATABASE_URL,
-  projectId: env.VITE_FIREBASE_PROJECT_ID || "pioneerbank-28c7a",
-  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET || "pioneerbank-28c7a.firebasestorage.app",
-  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID || "698444813351",
+  projectId: env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID,
   appId: env.VITE_FIREBASE_APP_ID
 };
 
-const requiredConfigKeys = ["apiKey", "authDomain", "databaseURL", "projectId", "appId"];
+const requiredConfig = [
+  ["apiKey", "VITE_FIREBASE_API_KEY"],
+  ["authDomain", "VITE_FIREBASE_AUTH_DOMAIN"],
+  ["databaseURL", "VITE_FIREBASE_DATABASE_URL"],
+  ["projectId", "VITE_FIREBASE_PROJECT_ID"],
+  ["appId", "VITE_FIREBASE_APP_ID"],
+];
 
-export const isFirebaseConfigured = requiredConfigKeys.every((key) => {
-  const value = firebaseConfig[key];
-  return typeof value === "string" && value.trim().length > 0;
-});
+export const missingFirebaseConfig = requiredConfig
+  .filter(([key]) => !firebaseConfig[key]?.trim())
+  .map(([, variable]) => variable);
+
+export const isFirebaseConfigured = missingFirebaseConfig.length === 0;
+export const firebaseConfigError = isFirebaseConfigured
+  ? ""
+  : `Firebase is not configured. Set ${missingFirebaseConfig.join(", ")} in the project-root .env file and restart the dev server.`;
 
 /* ---------- admin allowlist ----------
  * Comma-separated list of emails that are always allowed into the admin

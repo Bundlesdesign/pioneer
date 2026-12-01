@@ -9,6 +9,11 @@ npm install
 npm run dev
 ```
 
+Firebase settings are loaded from the project-root `.env` file. Copy
+`.env.example` to `.env` for a fresh checkout, then restart Vite after changing
+the settings. The Firebase web config should reference one project consistently,
+including its Realtime Database URL.
+
 Create a production build with `npm run build` and preview it with `npm run preview`.
 
 ## Project structure

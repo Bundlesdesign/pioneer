@@ -290,7 +290,7 @@ export default function RegisterPage() {
 {/* ============ SUCCESS MODAL ============ */}
 <div id="successOverlay">
   <div id="successCard" className="w-full max-w-[420px] rounded-md p-8 sm:p-10 text-center" style={{background: 'var(--paper)'}}>
-    <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6" style={{background: 'rgba(37,99,200,.1)'}}>
+    <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6" style={{background: 'rgba(47,125,105,.1)'}}>
       <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
         <circle cx="15" cy="15" r="13" stroke="var(--leaf)" strokeWidth="1.6"/>
         <path className="check-circle-path" d="M9 15.5 13 19.5 21 10.5" stroke="var(--leaf)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>

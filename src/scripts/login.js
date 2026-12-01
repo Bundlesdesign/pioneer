@@ -1,4 +1,4 @@
-import { app, isFirebaseConfigured } from "../firebase.js";
+import { app, firebaseConfigError, isFirebaseConfigured } from "../firebase.js";
 import {
     getAuth,
     signInWithEmailAndPassword,
@@ -10,8 +10,6 @@ import {
 import { getDatabase, get, ref } from "firebase/database";
 
 export function mountPage(navigate) {
-  // ---- Replace with your own Firebase project config ----
-
     const auth = isFirebaseConfigured ? getAuth(app) : null;
   
     // ---------- helpers ----------
@@ -119,7 +117,7 @@ export function mountPage(navigate) {
   
       if(!valid) return;
       if(!auth){
-        showToast('Firebase is not configured. Add your Firebase project settings to src/firebase.js.', true);
+        showToast(firebaseConfigError, true);
         return;
       }
   
@@ -154,7 +152,7 @@ export function mountPage(navigate) {
   
     async function sendReset(email){
       if(!auth){
-        showToast('Firebase is not configured. Add your Firebase project settings to src/firebase.js.', true);
+        showToast(firebaseConfigError, true);
         return;
       }
       const btn = $('resetBtn');

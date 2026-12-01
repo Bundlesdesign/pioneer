@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "set-admin": "node scripts/set-admin.js",
-    "db:deploy": "firebase deploy --project pioneerbank-28c7a --only database"
+    "db:deploy": "firebase deploy --project pioneer-new-ea05a --only database"
   },
   "dependencies": {
     "firebase": "^12.11.0",

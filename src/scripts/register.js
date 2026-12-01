@@ -1,4 +1,4 @@
-import { app, isFirebaseConfigured } from "../firebase.js";
+import { app, firebaseConfigError, isFirebaseConfigured } from "../firebase.js";
 import {
     getAuth,
     createUserWithEmailAndPassword
@@ -12,8 +12,6 @@ import {
 import { sendEmailNotification } from "../utils/email-notifications.js";
 
 export function mountPage() {
-  // ---- Replace with your own Firebase project config ----
-
     const auth = isFirebaseConfigured ? getAuth(app) : null;
     const db = isFirebaseConfigured ? getDatabase(app) : null;
   
@@ -244,7 +242,7 @@ export function mountPage() {
       if(!validateStep3()) { goToStep(3); return; }
 
       if(!auth || !db){
-        const message = 'Firebase is not configured. Add your Firebase project settings to src/firebase.js.';
+        const message = firebaseConfigError;
         $('submitErrorMsg').textContent = message;
         $('submitErrorMsg').classList.remove('hidden');
         showToast(message, true);
@@ -315,11 +313,18 @@ export function mountPage() {
   
       } catch(err){
         const code = err && err.code ? err.code : '';
+        const normalizedCode = String(code).toLowerCase();
         let message = 'Something went wrong creating your account. Please try again.';
         if(code === 'auth/email-already-in-use') message = 'An account already exists with this email.';
         else if(code === 'auth/invalid-email') message = 'That email address doesn\u2019t look right.';
         else if(code === 'auth/weak-password') message = 'Choose a stronger password (at least 8 characters).';
         else if(code === 'auth/network-request-failed') message = 'Network error. Check your connection and try again.';
+        else if(code === 'auth/operation-not-allowed') message = 'Email and password sign-in is disabled. Enable it in Firebase Console under Authentication → Sign-in method.';
+        else if(code === 'auth/invalid-api-key' || code === 'auth/api-key-not-valid') message = 'Firebase rejected the API key. Check VITE_FIREBASE_API_KEY in your .env file.';
+        else if(code === 'auth/unauthorized-domain') message = 'This site domain is not authorized for Firebase Authentication. Add it under Authentication → Settings → Authorized domains.';
+        else if(normalizedCode.includes('permission_denied')) message = 'Firebase blocked account setup. Check your Realtime Database security rules.';
+        else if(normalizedCode.includes('network_error') || normalizedCode.includes('unavailable')) message = 'Could not reach Realtime Database. Check its URL and that the database is enabled.';
+        console.error('Account creation failed.', err);
   
         $('submitErrorMsg').textContent = message;
         $('submitErrorMsg').classList.remove('hidden');

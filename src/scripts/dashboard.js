@@ -40,7 +40,7 @@ export function mountPage(navigate) {
         return;
       }
       if (!message) { el.classList.add("hidden"); el.textContent = ""; return; }
-      const tones = { rose: "bg-[rgba(179,67,43,.08)] text-[var(--error)]", mint: "bg-[rgba(37,99,200,.1)] text-[var(--leaf)]" };
+      const tones = { rose: "bg-[rgba(179,67,43,.08)] text-[var(--error)]", mint: "bg-[rgba(47,125,105,.1)] text-[var(--leaf)]" };
       el.className = `mb-4 rounded px-4 py-3 text-[13px] font-medium ${tones[tone] || tones.rose}`;
       el.textContent = message;
       el.classList.remove("hidden");
@@ -717,7 +717,7 @@ export function mountPage(navigate) {
   
       const isActivePill = $("acctStatusPill");
       isActivePill.style.background = isActive ? "rgba(255,255,255,.14)" : "rgba(179,67,43,.28)";
-      $("acctStatusDot").style.background = isActive ? "#4B8EF5" : "#F2A2A2";
+      $("acctStatusDot").style.background = isActive ? "#66A394" : "#F2A2A2";
       $("acctStatusText").textContent = isActive ? "Active" : "Inactive";
   
       ["qaDepositLock", "qaTransferLock"].forEach((id) => {
