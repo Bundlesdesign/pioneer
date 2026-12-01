@@ -1,0 +1,24 @@
+{
+  "name": "pioneerbank",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "set-admin": "node scripts/set-admin.js",
+    "db:deploy": "firebase deploy --project pioneerbank-28c7a --only database"
+  },
+  "dependencies": {
+    "firebase": "^12.11.0",
+    "firebase-admin": "^14.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.4"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.10",
+    "vite": "^8.3.5"
+  }
+}
