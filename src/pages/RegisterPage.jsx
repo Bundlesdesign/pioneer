@@ -300,7 +300,7 @@ export default function RegisterPage() {
     <h2 className="font-serif text-3xl tracking-tight mb-3">Welcome to PioneerBank, <span id="successFirstName" style={{color: 'var(--leaf)'}}>there</span>.</h2>
     <p className="text-sm text-[var(--forest)]/60 mb-7">Your account number has been generated. Keep it somewhere safe — you'll need it for transfers. Your account starts <strong>inactive</strong> until our team reviews and approves it.</p>
     <p id="successVerificationNotice" className="hidden text-sm text-[var(--forest)]/70 mb-4">
-      A Firebase verification link was sent to <span id="successVerificationEmail" className="font-medium"></span>. Open the link to verify your email address.
+      A verification link was sent to <span id="successVerificationEmail" className="font-medium"></span>. Open the link to verify your email address.
     </p>
     <p id="successEmailNotice" className="hidden text-sm text-[var(--error)] mb-5"></p>
 
