@@ -566,13 +566,15 @@ export default function DashboardPage() {
                   <div className="surface p-5 mb-5">
                     <p className="font-serif text-[15.5px] mb-3" data-i18n="settings.font">Font</p>
                     <select id="fontSelect" className="input-field">
-                      <option value="Inter">Inter (default)</option>
+                      <option value="Manrope">Manrope (default)</option>
+                      <option value="Space Grotesk">Space Grotesk</option>
+                      <option value="Inter">Inter</option>
                       <option value="Poppins">Poppins</option>
                       <option value="Roboto">Roboto</option>
                       <option value="Nunito">Nunito</option>
                       <option value="Merriweather">Merriweather</option>
                     </select>
-                    <p className="help-sm mt-2">Headings stay set in PioneerBank's serif — this changes body text only.</p>
+                    <p className="help-sm mt-2">Headings stay in Space Grotesk — this changes body text only.</p>
                   </div>
 
                   <div className="surface p-5 mb-5">

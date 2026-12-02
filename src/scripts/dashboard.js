@@ -1223,7 +1223,7 @@ export function mountPage(navigate) {
         }
         const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
         applyTheme(savedTheme || settings.theme || systemTheme);
-        applyFont(settings.font || "Inter");
+        applyFont(settings.font && settings.font !== "Inter" ? settings.font : "Manrope");
         $("languageSelect").value = settings.language || "en";
         applyLanguage(settings.language || "en");
       });
