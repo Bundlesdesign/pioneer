@@ -10,6 +10,17 @@
     --mint:#DDEBE5;
     --line:rgba(21,63,56,.12);
   }
+  html.dark{
+    --forest:#EDF4F0;
+    --forest-2:#1F5A50;
+    --leaf:#66B99F;
+    --leaf-bright:#83CFB6;
+    --paper:#0B1B18;
+    --paper-2:#112722;
+    --sage:#A3BDB3;
+    --mint:#DDEBE5;
+    --line:rgba(221,235,229,.13);
+  }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
@@ -130,6 +141,17 @@
     font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:.22em; text-transform:uppercase;
     color:rgba(23,55,47,.4); opacity:0; animation:preloadIn .8s ease .5s forwards;
   }
+
+  html.dark .page-about .sweep:not(.sweep-dark){
+    background:#153F38 !important;
+    border-color:#153F38 !important;
+  }
+  html.dark .page-about .about-cta{
+    --forest:#153F38;
+    --paper:#F8FBF9;
+  }
+  html.dark .page-about footer{ --paper:#F8FBF9; }
+  html.dark .preload-caption{ color:rgba(237,244,240,.48); }
 
   .signature{ font-family:'Fraunces',serif; font-style:italic; font-weight:440; }
 

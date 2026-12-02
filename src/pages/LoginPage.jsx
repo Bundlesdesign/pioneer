@@ -16,7 +16,7 @@ export default function LoginPage() {
 <div className="min-h-screen lg:grid lg:grid-cols-2">
 
   {/* ============ LEFT — brand panel, hidden below lg ============ */}
-  <div className="relative hidden lg:flex flex-col justify-between overflow-hidden px-14 py-14" style={{background: 'linear-gradient(160deg, var(--forest) 0%, var(--forest-2) 60%, #0C2545 100%)'}}>
+  <div className="login-brand-panel relative hidden lg:flex flex-col justify-between overflow-hidden px-14 py-14" style={{background: 'linear-gradient(160deg, var(--forest) 0%, var(--forest-2) 60%, #0C2545 100%)'}}>
     <div className="grain"></div>
     <div className="watermark absolute -bottom-10 -left-6 select-none">PioneerBank</div>
 

@@ -80,96 +80,85 @@ export default function HomePage() {
 </header>
 
 {/* ============ HERO ============ */}
-<section className="relative max-w-[1400px] mx-auto px-6 md:px-12 pt-6 pb-24 overflow-hidden">
-
-  {/* oversized watermark word, classic editorial device */}
-  <div id="watermark" className="watermark absolute -top-6 md:top-2 left-1/2 -translate-x-1/2 leading-none whitespace-nowrap select-none">
-    PioneerBank
-  </div>
-
-  <div className="relative grid lg:grid-cols-[1.05fr_0.95fr] gap-16 lg:gap-14 items-end pt-16 md:pt-24">
-
-    {/* Left: copy */}
-    <div>
-      <p className="fade-up font-mono text-[11px] tracking-[0.22em] uppercase text-[var(--leaf)] mb-7" style={{animationDelay: '.05s'}}>
-        004 — Digital Banking
+<section className="hero-section relative max-w-[1400px] mx-auto px-6 md:px-12 pt-10 md:pt-16 pb-20 md:pb-28">
+  <div className="hero-grid relative grid lg:grid-cols-[.9fr_1.1fr] gap-14 lg:gap-16 items-center">
+    <div className="relative z-10">
+      <p className="fade-up inline-flex items-center gap-2 font-mono text-[10px] sm:text-[11px] tracking-[0.18em] uppercase text-[var(--leaf)] mb-7" style={{animationDelay: '.05s'}}>
+        <span className="w-2 h-2 rounded-full pulse-dot" style={{background: 'var(--leaf-bright)'}}></span>
+        Banking for what you're building
       </p>
-      <h1 className="fade-up font-serif font-medium leading-[0.96] tracking-tight" style={{animationDelay: '.18s', fontSize: 'clamp(2.75rem, 9.5vw, 5.6rem)'}}>
-        Banking,
+      <h1 className="fade-up font-serif font-medium leading-[.98] tracking-tight max-w-[12ch]" style={{animationDelay: '.18s', fontSize: 'clamp(3.2rem, 7.5vw, 6.4rem)'}}>
+        Your money.
         <br/>
-        held to a
+        Your next
         <br/>
-        <span className="italic-serif" style={{color: 'var(--leaf)'}}>higher</span> standard.
+        <span className="italic-serif" style={{color: 'var(--leaf)'}}>big thing.</span>
       </h1>
-      <p className="fade-up mt-8 text-lg text-[var(--ink)]/65 max-w-md leading-relaxed" style={{animationDelay: '.32s'}}>
-        PioneerBank is a current account built the way private banks used to be built — unhurried, precise, and entirely without fine print. One balance. Total clarity.
+      <p className="fade-up mt-7 text-base sm:text-lg text-[var(--ink)]/65 max-w-lg leading-relaxed" style={{animationDelay: '.32s'}}>
+        Banking that gives your plans room to grow. Spend with confidence, build your savings, and keep every detail in view.
       </p>
 
-      <div className="fade-up mt-10 flex flex-wrap items-center gap-5" style={{animationDelay: '.45s'}}>
-        <Link to="register" className="sweep px-8 py-4 text-white text-sm font-medium tracking-wide" style={{background: 'var(--forest)'}}>
+      <div className="fade-up mt-9 flex flex-wrap items-center gap-4" style={{animationDelay: '.45s'}}>
+        <Link to="/register" className="sweep inline-flex items-center gap-3 px-7 py-4 text-white text-sm font-medium tracking-wide rounded-full" style={{background: 'var(--forest)'}}>
           Open your account
+          <span aria-hidden="true">↗</span>
         </Link>
-        {/* <a href="#" className="group inline-flex items-center gap-3 text-sm font-medium tracking-wide">
-          <span className="w-11 h-11 rounded-full border border-[var(--ink)]/25 flex items-center justify-center group-hover:border-[var(--ink)] transition-colors">▸</span>
-          Watch the film
-        </a> */}
+        <a href="#features" className="inline-flex items-center gap-2 px-4 py-3 text-sm font-medium text-[var(--ink)]/70 hover:text-[var(--ink)] transition-colors">
+          Explore banking <span aria-hidden="true">↓</span>
+        </a>
       </div>
 
-      <div className="fade-up mt-14 sm:mt-16 grid grid-cols-3 gap-6 sm:flex sm:items-center sm:gap-10 max-w-lg" style={{animationDelay: '.6s'}}>
-        <div>
-          <p className="font-serif text-2xl sm:text-3xl"><span className="countup" data-target="0" data-decimals="0">0</span><span className="italic-serif" style={{color: 'var(--leaf)'}}>%</span></p>
-          <p className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.1em] text-[var(--ink)]/45 mt-2">Monthly fees</p>
-        </div>
-        <div className="hidden sm:block w-px h-10 bg-[var(--line)]"></div>
-        <div>
-          <p className="font-serif text-2xl sm:text-3xl"><span className="countup" data-target="4" data-decimals="0">0</span><span className="italic-serif" style={{color: 'var(--leaf)'}}>m</span></p>
-          <p className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.1em] text-[var(--ink)]/45 mt-2">To open</p>
-        </div>
-        <div className="hidden sm:block w-px h-10 bg-[var(--line)]"></div>
-        <div>
-          <p className="font-serif text-2xl sm:text-3xl"><span className="countup" data-target="4.9" data-decimals="1">0</span><span className="italic-serif" style={{color: 'var(--leaf)'}}>★</span></p>
-          <p className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.1em] text-[var(--ink)]/45 mt-2">38k reviews</p>
-        </div>
+      <div className="fade-up mt-10 flex flex-wrap gap-x-6 gap-y-3 text-xs sm:text-sm text-[var(--ink)]/60" style={{animationDelay: '.58s'}}>
+        <span className="inline-flex items-center gap-2"><span className="text-[var(--leaf)]">✓</span> Built for everyday life</span>
+        <span className="inline-flex items-center gap-2"><span className="text-[var(--leaf)]">✓</span> Clear, simple money tools</span>
       </div>
     </div>
 
-    {/* Right: signature visual — the ledger */}
-    <div className="fade-up relative" style={{animationDelay: '.4s'}}>
-      <div id="ledgerCard" className="ledger-card p-8 sm:p-10">
-
-        <div className="flex items-center justify-between mb-2">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--ink)]/45">Statement · July</p>
-          <span className="flex items-center gap-1.5 text-[11px] font-mono px-3 py-1.5 rounded-full" style={{color: 'var(--leaf)', background: 'rgba(47,125,105,.08)'}}>
-            <span className="w-1.5 h-1.5 rounded-full pulse-dot" style={{background: 'var(--leaf-bright)'}}></span>
-            +<span className="countup" data-target="12.4" data-decimals="1">0</span>%
-          </span>
+    <div className="hero-visual fade-up relative" style={{animationDelay: '.28s'}}>
+      <div className="hero-photo-main">
+        <img
+          src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1400&q=85"
+          alt="Small business owners planning their next project together"
+          fetchPriority="high"
+        />
+        <div className="hero-photo-shade"></div>
+        <div className="hero-photo-caption">
+          <span className="font-mono text-[10px] uppercase tracking-[0.18em]">Room to grow</span>
+          <p className="font-serif text-2xl sm:text-3xl mt-2">Good things<br/>start with a plan.</p>
         </div>
-        <p className="font-serif text-5xl sm:text-6xl mt-3 mb-8" style={{color: 'var(--ink)'}}>$<span className="countup" data-target="18204" data-decimals="0" data-commas="1">0</span></p>
+      </div>
 
-        <svg viewBox="0 0 320 110" className="w-full h-28 sm:h-32" preserveAspectRatio="none">
-          <polyline points="0,88 40,82 80,86 120,64 160,68 200,42 240,46 280,18 320,8"
-            fill="none" stroke="var(--ink)" strokeOpacity="0.07" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round"/>
-          <polyline className="draw-line" points="0,88 40,82 80,86 120,64 160,68 200,42 240,46 280,18 320,8"
-            fill="none" stroke="var(--leaf-bright)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
+      <div className="hero-photo-detail" aria-hidden="true">
+        <img
+          src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=640&q=80"
+          alt=""
+          loading="lazy"
+        />
+      </div>
 
-        <div className="mt-8 rule"></div>
-        <div className="mt-6 flex items-center justify-between text-sm">
+      <div className="hero-money-card">
+        <div className="flex items-center justify-between gap-5">
           <div>
-            <p className="text-[var(--ink)]/80">Savings, compounding quietly</p>
-            <p className="font-mono text-[11px] text-[var(--ink)]/40 mt-1">Auto-allocated from round-ups</p>
+            <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-white/60">Your money, in view</p>
+            <p className="font-serif text-2xl text-white mt-2">Made for momentum</p>
           </div>
-          <p className="font-serif text-2xl">$<span className="countup" data-target="6412" data-decimals="0" data-commas="1">0</span></p>
+          <span className="hero-card-icon" aria-hidden="true">↗</span>
+        </div>
+        <div className="hero-card-chart" aria-hidden="true">
+          <svg viewBox="0 0 240 52" preserveAspectRatio="none">
+            <path d="M2 42 C28 39 29 28 55 31 S82 40 104 25 S135 31 156 18 S184 29 202 12 S223 13 238 4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"/>
+          </svg>
+        </div>
+        <div className="flex justify-between font-mono text-[9px] uppercase tracking-[0.12em] text-white/55">
+          <span>Spend</span><span>Save</span><span>Grow</span>
         </div>
       </div>
 
-      {/* floating annotation, classic marginalia touch */}
-      <div className="hidden sm:block fade-up float-note absolute -left-10 top-10 w-32" style={{animationDelay: '.8s'}}>
-        <p className="font-serif italic-serif text-sm leading-snug text-[var(--ink)]/60">"Interest, paid weekly — not once a year like everyone else."</p>
-        <div className="w-8 h-px bg-[var(--ink)]/25 mt-3"></div>
+      <div className="hero-image-note">
+        <span className="hero-note-mark" aria-hidden="true">✦</span>
+        <span>Small steps.<br/>Big possibilities.</span>
       </div>
     </div>
-
   </div>
 </section>
 </div>

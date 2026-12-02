@@ -167,7 +167,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ sent, duplicate: !sent });
     }
 
-    if (type !== "transfer" && type !== "balance") {
+    if (type !== "transfer" && type !== "bill_payment" && type !== "balance") {
       return errorResponse(res, 400, "Unsupported notification type.");
     }
     if (typeof transactionId !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(transactionId)) {
@@ -195,12 +195,43 @@ export default async function handler(req, res) {
       return res.status(200).json({ sent, duplicate: !sent });
     }
 
-    const ownReservedTransfer = transaction.uid === decodedToken.uid
+    const ownReservedDebit = transaction.uid === decodedToken.uid
       && transaction.status === "pending"
       && transaction.balanceReserved === true
-      && ["transfer_local", "transfer_international"].includes(transaction.type)
+      && ["transfer_local", "transfer_international", "bill_payment"].includes(transaction.type)
       && transaction.direction === "debit";
-    if (!isAdmin && !ownReservedTransfer) {
+    if (type === "bill_payment") {
+      if (!ownReservedDebit || transaction.type !== "bill_payment" || transaction.currency !== "USD") {
+        return errorResponse(res, 400, "This is not a pending U.S. bill-payment request.");
+      }
+
+      const details = transaction.details || {};
+      const billCategories = {
+        electricity: "Electric utility",
+        natural_gas: "Natural gas",
+        water_sewer: "Water / sewer",
+        internet: "Internet",
+        mobile_phone: "Mobile phone",
+        credit_card: "Credit card",
+        mortgage_rent: "Mortgage / rent",
+        insurance: "Auto / home insurance",
+        other: "Other",
+      };
+      const safeText = (value, limit = 80) => String(value || "").replace(/[\r\n]+/g, " ").slice(0, limit);
+      const biller = safeText(details.billerName);
+      const category = billCategories[details.category] || "Other";
+      const dueDate = safeText(details.dueDate, 10);
+      const sent = await runOnce(database, `bill-payment:${transactionId}`, async () => {
+        await sendToAdmins({
+          subject: "New U.S. bill-payment request",
+          text: `A user submitted a bill-payment request for manual review.\nCategory: ${category}\nBiller: ${biller || "Not specified"}\nAmount: USD ${Number(transaction.amount || 0).toFixed(2)}${dueDate ? `\nDue date: ${dueDate}` : ""}\nTransaction ID: ${transactionId}\nStatus: ${transaction.status}\n\nThe biller is not paid automatically by the app.`,
+          key: `bill-payment-admin:${transactionId}`,
+        });
+      });
+      return res.status(200).json({ sent, duplicate: !sent });
+    }
+
+    if (!isAdmin && !ownReservedDebit) {
       return errorResponse(res, 403, "You cannot notify for this balance change.");
     }
 
@@ -210,7 +241,7 @@ export default async function handler(req, res) {
         return errorResponse(res, 403, "Administrator access is required for this balance change.");
       }
       credited = transaction.direction === "credit";
-    } else if (ownReservedTransfer) {
+    } else if (ownReservedDebit) {
       credited = false;
     } else if (transaction.status === "approved" && transaction.direction === "credit") {
       credited = true;

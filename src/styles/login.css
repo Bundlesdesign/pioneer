@@ -11,6 +11,18 @@
     --line:rgba(21,63,56,.12);
     --error:#B3432B;
   }
+  html.dark{
+    --forest:#EDF4F0;
+    --forest-2:#1F5A50;
+    --leaf:#66B99F;
+    --leaf-bright:#83CFB6;
+    --paper:#0B1B18;
+    --paper-2:#112722;
+    --sage:#A3BDB3;
+    --mint:#DDEBE5;
+    --line:rgba(221,235,229,.13);
+    --error:#F08A78;
+  }
   *{box-sizing:border-box}
   body{
     font-family:'Inter',sans-serif;
@@ -99,6 +111,19 @@
   }
   .toast.show{ opacity:1; transform:translate(-50%, 0); }
   .toast.toast-error{ background:var(--error); }
+
+  html.dark .login-brand-panel{
+    --paper:#F8FBF9;
+    background:linear-gradient(160deg, #153F38 0%, #1F5A50 60%, #0C2545 100%) !important;
+  }
+  html.dark .page-login .sweep:not(.sweep-dark){
+    background:#153F38 !important;
+    border-color:#153F38 !important;
+  }
+  html.dark .page-login .field-input::placeholder{ color:rgba(237,244,240,.42); }
+  html.dark .page-login .eye-btn{ color:rgba(237,244,240,.6); }
+  html.dark .page-login .toast{ background:#1F5A50; color:#F8FBF9; }
+  html.dark .preload-caption{ color:rgba(237,244,240,.48); }
 
   @media (prefers-reduced-motion: reduce){
     .fade-up{ animation:none; opacity:1; transform:none; }

@@ -1,7 +1,8 @@
 import { useEffect } from "react";
+import ThemeToggle from "./ThemeToggle.jsx";
 
 const pageTitles = {
-  home: "PioneerBank — Banking, held to a higher standard.",
+  home: "PioneerBank — Your money. Your next big thing.",
   about: "About — PioneerBank",
   login: "Log in — PioneerBank",
   register: "Open an account — PioneerBank",
@@ -15,5 +16,10 @@ export default function PageLayout({ page, children }) {
     document.body.classList.add("min-h-screen");
   }, [page]);
 
-  return children;
+  return (
+    <>
+      {children}
+      {page !== "home" && page !== "dashboard" && <ThemeToggle />}
+    </>
+  );
 }

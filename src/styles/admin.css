@@ -5,6 +5,11 @@
     --leaf:#2F7D69; --leaf-bright:#66A394; --forest:#153F38; --gold:#C98A2C; --error:#B3432B; --mint:#DDEBE5;
     --font-ui:'Inter',sans-serif; --font-display:'Fraunces',serif; --font-mono:'IBM Plex Mono',monospace;
   }
+  html.dark{
+    --bg:#0B1B18; --surface:#112722; --surface-2:#19352E; --text:#EDF4F0; --muted:#A3BDB3;
+    --border:rgba(221,235,229,.13); --shadow:0 24px 50px -26px rgba(0,0,0,.6);
+    --leaf:#66B99F; --leaf-bright:#83CFB6; --forest:#153F38; --gold:#E4B458; --error:#F08A78; --mint:#DDEBE5;
+  }
   html, body{ background:var(--bg); }
   body{ color:var(--text); font-family:var(--font-ui); }
   h1,h2,h3,.font-display{ font-family:var(--font-display); font-optical-sizing:auto; }

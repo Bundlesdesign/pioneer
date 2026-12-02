@@ -165,6 +165,24 @@ export default function AdminPage() {
                     className="ml-auto hidden pill pill-pending"
                   ></span>
                 </div>
+                <div className="nav-item" data-section="billpayments">
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <rect x="4" y="3" width="16" height="18" rx="2" />
+                    <path d="M8 8h8M8 12h5M8 16h8" />
+                  </svg>{" "}
+                  Bill payments{" "}
+                  <span
+                    id="badgeBillPayments"
+                    className="ml-auto hidden pill pill-pending"
+                  ></span>
+                </div>
                 {/* <div className="nav-item" data-section="withdrawals">
                   <svg
                     width="17"
@@ -456,6 +474,37 @@ export default function AdminPage() {
                       className="hidden p-5 text-muted2 text-[13.5px] text-center"
                     >
                       No transfer requests yet.
+                    </p>
+                  </div>
+                </section>
+
+                <section id="sec-billpayments" className="hidden">
+                  <h1 className="text-[24px] font-serif font-medium mb-1">
+                    Bill-payment requests
+                  </h1>
+                  <p className="text-muted2 text-[14px] mb-4">
+                    Review U.S. bill requests. Approving a request does not pay the biller automatically.
+                  </p>
+                  <div className="surface overflow-x-auto">
+                    <table className="admin-table">
+                      <thead>
+                        <tr>
+                          <th>User</th>
+                          <th>Biller</th>
+                          <th>Amount</th>
+                          <th>Request details</th>
+                          <th>Date</th>
+                          <th>Status</th>
+                          <th></th>
+                        </tr>
+                      </thead>
+                      <tbody id="billPaymentsTableBody"></tbody>
+                    </table>
+                    <p
+                      id="billPaymentsEmpty"
+                      className="hidden p-5 text-muted2 text-[13.5px] text-center"
+                    >
+                      No bill-payment requests yet.
                     </p>
                   </div>
                 </section>

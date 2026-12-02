@@ -352,7 +352,7 @@ export function mountPage(navigate) {
   
     /* ---------- i18n ---------- */
     const I18N = {
-      en: { "nav.transfer":"Transfer","nav.withdraw":"Withdraw","nav.deposit":"Deposit","nav.cards":"Cards","nav.loans":"Loans","nav.history":"History","nav.settings":"Settings","nav.profile":"Profile","nav.logout":"Log out",
+      en: { "nav.transfer":"Transfer","nav.bills":"Bill pay","nav.withdraw":"Withdraw","nav.deposit":"Deposit","nav.cards":"Cards","nav.loans":"Loans","nav.history":"History","nav.settings":"Settings","nav.profile":"Profile","nav.logout":"Log out",
         "overview.title":"Overview","overview.balance":"Available balance","overview.recent":"Recent activity","overview.viewAll":"View all","overview.empty":"No activity yet.",
         "deposit.title":"Deposit","deposit.sub":"Fund your account via bank transfer or crypto.","deposit.bankTab":"Bank transfer","deposit.cryptoTab":"Crypto",
         "deposit.yourDetails":"Your account details","deposit.bankHelp":"Send funds to this account, then confirm below.","deposit.bankNameLbl":"Bank name",
@@ -365,13 +365,21 @@ export function mountPage(navigate) {
         "transfer.send":"Send transfer","transfer.recName":"Recipient full name","transfer.recCountry":"Recipient country","transfer.swift":"SWIFT / BIC code",
         "transfer.iban":"IBAN / account number","transfer.destCurrency":"Destination currency","transfer.purpose":"Purpose of transfer","transfer.sendIntl":"Send international transfer",
         "transfer.history":"Transfer history","transfer.p1":"Family support","transfer.p2":"Business payment","transfer.p3":"Education","transfer.p4":"Other",
+        "bills.title":"Bill payments","bills.sub":"Request a one-time payment for a U.S. bill.","bills.oneTime":"One-time request",
+        "bills.lockedTitle":"Bill payments are locked for now","bills.lockedCopy":"Your account must be approved before you can submit a bill payment request.",
+        "bills.disclaimer":"Requests reserve funds and require team review. This app is not connected to external biller payment networks, so submitting a request does not pay your bill.",
+        "bills.category":"Bill category","bills.biller":"Biller / company","bills.account":"Biller account number","bills.zip":"Billing ZIP code",
+        "bills.amount":"Amount (USD)","bills.dueDate":"Bill due date (optional)","bills.memo":"Note (optional)",
+        "bills.memoPlaceholder":"Add a note for the review team","bills.submit":"Request bill payment","bills.history":"Bill payment requests",
+        "bills.electricity":"Electric utility","bills.gas":"Natural gas","bills.water":"Water / sewer","bills.internet":"Internet",
+        "bills.phone":"Mobile phone","bills.creditCard":"Credit card","bills.housing":"Mortgage / rent","bills.insurance":"Auto / home insurance","bills.other":"Other",
         "withdraw.sub":"Cash out to PayPal, Cash App, or your bank.","withdraw.bank":"Bank account","withdraw.request":"Request withdrawal","withdraw.history":"Withdrawal history",
         "cards.sub":"Apply for a physical card. Prices and fees are fixed in USD.","cards.apply":"Apply for card","cards.submitApp":"Submit application","cards.yours":"Your cards & applications","cards.empty":"No cards yet.",
         "loans.sub":"Apply for a loan — funds arrive once approved.","loans.amount":"Loan amount","loans.purpose":"Purpose","loans.duration":"Duration","loans.income":"Monthly income (optional)",
         "loans.apply":"Apply for loan","loans.history":"Loan history","loans.p1":"Business","loans.p2":"Education","loans.p3":"Medical","loans.p4":"Personal",
         "history.title":"Transaction History","history.sub":"Every transaction on your account, from first to most recent.","history.filterType":"Type","history.filterStatus":"Status",
         "history.allTypes":"All types","history.tDeposit":"Deposits","history.tTransfer":"Transfers","history.tWithdrawal":"Withdrawals","history.tCard":"Card applications",
-        "history.tLoan":"Loan applications","history.tAdjustment":"Account adjustments","history.tRefund":"Refunds","history.allStatuses":"All statuses","history.stPending":"Pending","history.stApproved":"Approved","history.stRejected":"Rejected",
+        "history.tLoan":"Loan applications","history.tBills":"Bill payments","history.tAdjustment":"Account adjustments","history.tRefund":"Refunds","history.allStatuses":"All statuses","history.stPending":"Pending","history.stApproved":"Approved","history.stRejected":"Rejected",
         "settings.sub":"Personalize how your dashboard looks and reads.","settings.theme":"Appearance","settings.light":"Light","settings.dark":"Dark","settings.font":"Font",
         "settings.language":"Language","settings.pin":"Transaction PIN","profile.sub":"Your personal and account details.","common.select":"Select","common.cancel":"Cancel",
         "common.edit":"Edit","common.save":"Save changes" },
@@ -473,6 +481,10 @@ export function mountPage(navigate) {
         const key = el.dataset.i18n;
         el.textContent = dict[key] || I18N.en[key] || el.textContent;
       });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const key = el.dataset.i18nPlaceholder;
+        el.placeholder = dict[key] || I18N.en[key] || el.placeholder;
+      });
       applyDepositSettingsToUI();
     }
   
@@ -519,6 +531,11 @@ export function mountPage(navigate) {
     /* ---------- theme / font / settings ---------- */
     function applyTheme(theme) {
       document.documentElement.classList.toggle("dark", theme === "dark");
+      try {
+        localStorage.setItem("linden-theme", theme);
+      } catch (error) {
+        console.error("Could not save theme preference.", error);
+      }
       document.querySelectorAll(".theme-btn").forEach((b) => b.classList.toggle("active", b.dataset.theme === theme));
     }
     function applyFont(font) {
@@ -537,11 +554,11 @@ export function mountPage(navigate) {
     }
   
     /* ---------- sidebar nav / drawer ---------- */
-    const sectionIds = ["overview", "deposit", "transfer", "withdraw", "cards", "loans", "history", "settings", "profile"];
+    const sectionIds = ["overview", "deposit", "transfer", "bills", "withdraw", "cards", "loans", "history", "settings", "profile"];
     function goToSection(name) {
       sectionIds.forEach((s) => $(`sec-${s}`).classList.toggle("hidden", s !== name));
       document.querySelectorAll(".nav-item[data-section]").forEach((el) => el.classList.toggle("active", el.dataset.section === name));
-      const titles = { overview: "Overview", deposit: "Deposit", transfer: "Transfer", withdraw: "Withdraw", cards: "Cards", loans: "Loans", history: "Transaction History", settings: "Settings", profile: "Profile" };
+      const titles = { overview: "Overview", deposit: "Deposit", transfer: "Transfer", bills: "Bill payments", withdraw: "Withdraw", cards: "Cards", loans: "Loans", history: "Transaction History", settings: "Settings", profile: "Profile" };
       $("mobileTitle").textContent = titles[name] || "Overview";
       closeDrawer();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -603,7 +620,7 @@ export function mountPage(navigate) {
       pinResolveCallback = onVerified;
       const hasPin = !!userData.pinHash;
       $("pinModalTitle").textContent = hasPin ? "Enter your transaction PIN" : "Create your transaction PIN";
-      $("pinModalSub").textContent = hasPin ? "Confirm this action with your 4-digit PIN." : "You'll use this to approve transfers.";
+      $("pinModalSub").textContent = hasPin ? "Confirm this action with your 4-digit PIN." : "You'll use this to approve transfers and payment requests.";
       $("pinConfirmRow").classList.toggle("hidden", hasPin);
       $("pinConfirmRow").classList.toggle("flex", !hasPin);
       $("pinError").classList.add("hidden");
@@ -637,13 +654,13 @@ export function mountPage(navigate) {
       requireTransactionPin(() => {
         update(ref(db, `users/${currentUid}`), { pinHash: null }).then(() => {
           userData.pinHash = null;
-          showToast("PIN cleared — set a new one on your next transfer", "mint");
+          showToast("PIN cleared — set a new one on your next transfer or payment request", "mint");
           updatePinStatusText();
         });
       });
     });
     function updatePinStatusText() {
-      $("pinStatusText").textContent = userData.pinHash ? "Your transaction PIN is set." : "Not set yet — you'll be asked to create one on your first transfer.";
+      $("pinStatusText").textContent = userData.pinHash ? "Your transaction PIN is set." : "Not set yet — you'll be asked to create one on your first transfer or payment request.";
     }
   
     /* ---------- one-time Digital Access Key (DAK) verification ---------- */
@@ -733,6 +750,9 @@ export function mountPage(navigate) {
   
       $("withdrawLockedNotice").classList.toggle("hidden", isActive);
       $("withdrawActionArea").classList.toggle("hidden", !isActive);
+
+      $("billPaymentLockedNotice").classList.toggle("hidden", isActive);
+      $("billPaymentActionArea").classList.toggle("hidden", !isActive);
     }
   
     /* ---------- transactions: create + render ---------- */
@@ -758,11 +778,11 @@ export function mountPage(navigate) {
       }
     }
 
-    async function createPendingTransfer(payload) {
+    async function createPendingDebit(payload) {
       const amount = Number(payload.amount);
       const balance = Number(userData.balance || 0);
       if (!Number.isFinite(amount) || amount <= 0) {
-        throw new Error("Enter a valid transfer amount.");
+        throw new Error("Enter a valid amount.");
       }
       if (amount > balance) {
         throw new Error("Your available balance has changed. Check your balance and try again.");
@@ -782,8 +802,9 @@ export function mountPage(navigate) {
       });
 
       userData.balance = nextBalance;
+      const requestNotificationType = payload.type === "bill_payment" ? "bill_payment" : "transfer";
       await Promise.all([
-        notifyEmail({ type: "transfer", transactionId: txRef.key }),
+        notifyEmail({ type: requestNotificationType, transactionId: txRef.key }),
         notifyEmail({ type: "balance", transactionId: txRef.key }),
       ]);
       const balanceDisplay = $("balanceDisplay");
@@ -808,13 +829,18 @@ export function mountPage(navigate) {
       }
       return tx.description || tx.type;
     }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      })[char]);
+    }
   
     function renderTxList(container, list, emptyKey) {
       if (!list.length) { container.innerHTML = `<p class="p-5 text-muted2 text-[13.5px] text-center" data-i18n="${emptyKey}">No activity yet.</p>`; applyLanguage(currentLang()); return; }
       container.innerHTML = list.map((tx) => `
         <div class="p-4 flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <p class="font-medium text-[14px] truncate">${displayDescription(tx)}</p>
+            <p class="font-medium text-[14px] truncate">${escapeHtml(displayDescription(tx))}</p>
             <p class="help-sm">${formatTxDate(tx.createdAt)}</p>
           </div>
           <div class="text-right flex-shrink-0">
@@ -831,6 +857,7 @@ export function mountPage(navigate) {
       if (filter === "all") return true;
       if (filter === "deposit") return !!(tx.type && tx.type.startsWith("deposit"));
       if (filter === "transfer") return !!(tx.type && tx.type.startsWith("transfer"));
+      if (filter === "bill_payment") return tx.type === "bill_payment";
       if (filter === "withdrawal") return tx.type === "withdrawal";
       if (filter === "card_application") return tx.type === "card_application";
       if (filter === "loan_application") return tx.type === "loan_application";
@@ -852,6 +879,7 @@ export function mountPage(navigate) {
       renderTxList($("recentActivity"), allTx.slice(0, 5), "overview.empty");
       renderTxList($("depositHistory"), byType("deposit"), "overview.empty");
       renderTxList($("transferHistory"), byType("transfer"), "overview.empty");
+      renderTxList($("billPaymentHistory"), byType("bill_payment"), "overview.empty");
       renderTxList($("withdrawHistory"), byType("withdrawal"), "overview.empty");
       renderTxList($("loansHistory"), byType("loan_application"), "overview.empty");
       renderHistoryList();
@@ -859,7 +887,7 @@ export function mountPage(navigate) {
       const cardTx = byType("card_application");
       $("cardsHistory").innerHTML = cardTx.length ? cardTx.map((tx) => `
           <div class="p-4 flex items-center justify-between gap-3">
-            <div><p class="font-medium text-[14px]">${displayDescription(tx)}</p><p class="help-sm">${formatTxDate(tx.createdAt)}</p></div>
+            <div><p class="font-medium text-[14px]">${escapeHtml(displayDescription(tx))}</p><p class="help-sm">${formatTxDate(tx.createdAt)}</p></div>
             ${statusPill(tx.status)}
           </div>`).join("") : `<p class="p-5 text-muted2 text-[13.5px] text-center" data-i18n="cards.empty">No cards yet.</p>`;
       renderIssuedCards();
@@ -925,7 +953,7 @@ export function mountPage(navigate) {
       if (!amount) return;
       requireDigitalAccessKey(() => requireTransactionPin(async () => {
           try {
-            await createPendingTransfer({
+            await createPendingDebit({
               type: "transfer_local", direction: "debit", amount, currency: userData.currency,
               description: `Local transfer to ${$("ltAccountName").value.trim()}`,
               details: { bankName: $("ltBankName").value.trim(), accountNumber: $("ltAccountNumber").value.trim(), accountName: $("ltAccountName").value.trim(), narration: $("ltNarration").value.trim() },
@@ -947,7 +975,7 @@ export function mountPage(navigate) {
       if (!amount) return;
       requireDigitalAccessKey(() => requireTransactionPin(async () => {
           try {
-            await createPendingTransfer({
+            await createPendingDebit({
               type: "transfer_international", direction: "debit", amount, currency: userData.currency,
               description: `International transfer to ${$("itName").value.trim()} (${$("itCountry").value})`,
               details: { recipientName: $("itName").value.trim(), recipientCountry: $("itCountry").value, bankName: $("itBankName").value.trim(), swift: $("itSwift").value.trim(), accountNumber: $("itAccountNumber").value.trim(), destCurrency: $("itCurrency").value, purpose: $("itPurpose").value },
@@ -960,6 +988,57 @@ export function mountPage(navigate) {
             setAlert($("transferAlert"), error.message || "Could not submit transfer. Please try again.", "rose");
           }
         }));
+    });
+
+    $("billPaymentForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!userData.active) { showToast("Your account is pending approval — bill payments are locked for now.", "rose"); return; }
+      if (String(userData.currency || "USD").toUpperCase() !== "USD") {
+        setAlert($("billPaymentAlert"), "U.S. bill requests require a USD-denominated account. Contact support if you need help; changing the currency setting does not convert your balance.", "rose");
+        return;
+      }
+
+      const amount = validateAmount("billAmount", "billAmountError", userData.balance || 0);
+      if (!amount) return;
+
+      const category = $("billCategory").value;
+      const billerName = $("billBillerName").value.trim();
+      const accountNumber = $("billAccountNumber").value.trim();
+      const billingZip = $("billZipCode").value.trim();
+      const allowedCategories = ["electricity", "natural_gas", "water_sewer", "internet", "mobile_phone", "credit_card", "mortgage_rent", "insurance", "other"];
+      if (!allowedCategories.includes(category) || billerName.length < 2 || billerName.length > 64
+        || !/^[A-Za-z0-9-]{4,32}$/.test(accountNumber) || !/^[0-9]{5}(?:-[0-9]{4})?$/.test(billingZip)) {
+        setAlert($("billPaymentAlert"), "Check the biller, account number, and U.S. billing ZIP code.", "rose");
+        return;
+      }
+      setAlert($("billPaymentAlert"), "");
+      setFieldErr("billAmountError", "");
+
+      requireDigitalAccessKey(() => requireTransactionPin(async () => {
+        try {
+          await createPendingDebit({
+            type: "bill_payment",
+            direction: "debit",
+            amount,
+            currency: "USD",
+            description: `Bill payment request to ${billerName}`,
+            details: {
+              category,
+              billerName,
+              accountNumber,
+              billingZip,
+              dueDate: $("billDueDate").value,
+              memo: $("billMemo").value.trim(),
+            },
+          });
+          $("billPaymentForm").reset();
+          setAlert($("billPaymentAlert"), "Bill-payment request submitted. Funds are reserved while it awaits review; the biller has not been paid automatically.", "mint");
+          showToast("Bill-payment request submitted", "mint");
+        } catch (error) {
+          console.error("Could not submit bill-payment request:", error);
+          setAlert($("billPaymentAlert"), error.message || "Could not submit bill-payment request. Please try again.", "rose");
+        }
+      }));
     });
   
     /* ---------- withdrawal forms — gated by the one-time DAK ---------- */
@@ -1087,6 +1166,12 @@ export function mountPage(navigate) {
     /* ---------- overview painting ---------- */
     function paintOverviewFromUserData() {
       $("balanceDisplay").textContent = fmtMoney(userData.balance || 0, userData.currency);
+      const hasUsdAccount = String(userData.currency || "USD").toUpperCase() === "USD";
+      $("billCurrencyNotice").classList.toggle("hidden", hasUsdAccount);
+      if (!hasUsdAccount) {
+        $("billCurrencyNotice").textContent = `Your account is denominated in ${String(userData.currency)}. U.S. bill-payment requests require a USD-denominated account. Changing the currency setting does not convert your balance.`;
+      }
+      $("billPaymentSubmit").disabled = !hasUsdAccount;
       $("acctNumberChip").textContent = userData.accountNumber ? userData.accountNumber.replace(/(\d{4})(?=\d)/g, "$1 ").trim() : "—";
       $("currencyChip").textContent = userData.currency || "—";
       $("greetingText").textContent = `Welcome back, ${(userData.fullName || "").split(" ")[0] || "there"}.`;
@@ -1130,7 +1215,14 @@ export function mountPage(navigate) {
         paintOverviewFromUserData();
         fillProfileForm();
         const settings = userData.settings || {};
-        applyTheme(settings.theme || "light");
+        let savedTheme = null;
+        try {
+          savedTheme = localStorage.getItem("linden-theme");
+        } catch (error) {
+          console.error("Could not read theme preference.", error);
+        }
+        const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        applyTheme(savedTheme || settings.theme || systemTheme);
         applyFont(settings.font || "Inter");
         $("languageSelect").value = settings.language || "en";
         applyLanguage(settings.language || "en");

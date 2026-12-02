@@ -34,6 +34,11 @@ export function mountPage() {
       const n = Number(amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
       return `${symbol}${n}`;
     }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      })[char]);
+    }
     function statusPill(status) {
       const map = { pending: ["pill-pending", "Pending"], approved: ["pill-approved", "Approved"], rejected: ["pill-rejected", "Rejected"] };
       const [cls, label] = map[status] || map.pending;
@@ -53,6 +58,18 @@ export function mountPage() {
       if (tx.type === "deposit_crypto") return `${d.coin || ""} ${d.txHash ? "· " + d.txHash.slice(0, 14) + "…" : ""}`;
       if (tx.type === "transfer_local") return `${d.accountName || ""} · ${d.bankName || ""} · ${d.accountNumber || ""}`;
       if (tx.type === "transfer_international") return `${d.recipientName || ""} · ${d.bankName || ""} (${d.recipientCountry || ""})`;
+      if (tx.type === "bill_payment") {
+        const categories = {
+          electricity: "Electric utility", natural_gas: "Natural gas", water_sewer: "Water / sewer",
+          internet: "Internet", mobile_phone: "Mobile phone", credit_card: "Credit card",
+          mortgage_rent: "Mortgage / rent", insurance: "Auto / home insurance", other: "Other",
+        };
+        const accountNumber = String(d.accountNumber || "");
+        const accountReference = accountNumber ? `Acct ${escapeHtml(accountNumber)}` : "Acct —";
+        const dueDate = d.dueDate ? ` · Due ${escapeHtml(d.dueDate)}` : "";
+        const note = d.memo ? ` · Note ${escapeHtml(String(d.memo).slice(0, 120))}` : "";
+        return `${escapeHtml(d.billerName || "—")} · ${categories[d.category] || "Other"} · ${accountReference} · ZIP ${escapeHtml(d.billingZip || "—")}${dueDate}${note}`;
+      }
       if (tx.type === "withdrawal") return d.method === "paypal" ? `PayPal: ${d.paypalEmail || ""}` : d.method === "cashapp" ? `Cashtag: ${d.cashtag || ""}` : `${d.bankName || ""} · ${d.accountNumber || ""}`;
       if (tx.type === "card_application") return `${d.cardholderName || ""}`;
       if (tx.type === "loan_application") return `${d.purpose || ""} · income ${d.monthlyIncome || 0}`;
@@ -127,7 +144,7 @@ export function mountPage() {
       if (!selectedSection) return;
       sections.forEach((section) => section.classList.toggle("hidden", section !== selectedSection));
       document.querySelectorAll(".nav-item[data-section]").forEach((el) => el.classList.toggle("active", el.dataset.section === name));
-      const titles = { overview: "Overview", users: "Users", deposits: "Deposits", transfers: "Transfers", withdrawals: "Withdrawals", cards: "Cards", loans: "Loans", depositsettings: "Site Settings" };
+      const titles = { overview: "Overview", users: "Users", deposits: "Deposits", transfers: "Transfers", billpayments: "Bill payments", withdrawals: "Withdrawals", cards: "Cards", loans: "Loans", depositsettings: "Site Settings" };
       $("mobileTitle").textContent = titles[name] || "Overview";
       closeDrawer();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -240,6 +257,7 @@ export function mountPage() {
       const byType = (prefix) => pending.filter((t) => t.type && t.type.startsWith(prefix)).length;
       setBadge("badgeDeposits", byType("deposit"));
       setBadge("badgeTransfers", byType("transfer"));
+      setBadge("badgeBillPayments", pending.filter((t) => t.type === "bill_payment").length);
       setBadge("badgeWithdrawals", pending.filter((t) => t.type === "withdrawal").length);
       setBadge("badgeCards", pending.filter((t) => t.type === "card_application").length);
       setBadge("badgeLoans", pending.filter((t) => t.type === "loan_application").length);
@@ -266,7 +284,7 @@ export function mountPage() {
       if (count > 0) { el.textContent = count; el.classList.remove("hidden"); } else { el.classList.add("hidden"); }
     }
     function prettyType(type) {
-      const map = { deposit_bank: "Bank deposit", deposit_crypto: "Crypto deposit", transfer_local: "Local transfer", transfer_international: "Int'l transfer", withdrawal: "Withdrawal", card_application: "Card application", loan_application: "Loan application", admin_adjustment: "Admin adjustment", admin_refund: "Refund" };
+      const map = { deposit_bank: "Bank deposit", deposit_crypto: "Crypto deposit", transfer_local: "Local transfer", transfer_international: "Int'l transfer", bill_payment: "Bill payment request", withdrawal: "Withdrawal", card_application: "Card application", loan_application: "Loan application", admin_adjustment: "Admin adjustment", admin_refund: "Refund" };
       return map[type] || type;
     }
   
@@ -314,6 +332,7 @@ export function mountPage() {
     function renderAllTxTables() {
       const deposits = allTx.filter((t) => t.type && t.type.startsWith("deposit"));
       const transfers = allTx.filter((t) => t.type && t.type.startsWith("transfer"));
+      const billPayments = allTx.filter((t) => t.type === "bill_payment");
       const withdrawals = allTx.filter((t) => t.type === "withdrawal");
       const cards = allTx.filter((t) => t.type === "card_application");
       const loans = allTx.filter((t) => t.type === "loan_application");
@@ -328,6 +347,13 @@ export function mountPage() {
       $("transfersTableBody").innerHTML = transfers.map((tx) => {
         const u = userLabel(tx.uid);
         return `<tr><td><p class="font-medium">${u.name}</p><p class="help-sm">${u.email}</p></td><td>${prettyType(tx.type)}</td><td class="font-mono">${fmtMoney(tx.amount, tx.currency)}</td><td>${txDetailsSummary(tx)}</td><td>${new Date(tx.createdAt).toLocaleDateString()}</td><td>${statusPill(tx.status)}</td><td>${actionOrStatus(tx)}</td></tr>`;
+      }).join("");
+
+      $("billPaymentsEmpty").classList.toggle("hidden", billPayments.length > 0);
+      $("billPaymentsTableBody").innerHTML = billPayments.map((tx) => {
+        const u = userLabel(tx.uid);
+        const biller = escapeHtml(tx.details?.billerName || "—");
+        return `<tr><td><p class="font-medium">${u.name}</p><p class="help-sm">${u.email}</p></td><td>${biller}</td><td class="font-mono">${fmtMoney(tx.amount, tx.currency)}</td><td>${txDetailsSummary(tx)}</td><td>${new Date(tx.createdAt).toLocaleDateString()}</td><td>${statusPill(tx.status)}</td><td>${actionOrStatus(tx)}</td></tr>`;
       }).join("");
   
       const withdrawalsEmpty = $("withdrawalsEmpty");
@@ -520,7 +546,7 @@ export function mountPage() {
       if (!list.length) { $("umTxList").innerHTML = `<p class="p-4 text-muted2 text-[13px] text-center">No transactions yet.</p>`; return; }
       $("umTxList").innerHTML = list.map((tx) => `
         <div class="p-3.5 flex items-center justify-between gap-3">
-          <div class="min-w-0"><p class="font-medium text-[13px] truncate">${displayDescription(tx)}</p><p class="help-sm">${new Date(tx.createdAt).toLocaleString()}</p></div>
+          <div class="min-w-0"><p class="font-medium text-[13px] truncate">${escapeHtml(displayDescription(tx))}</p><p class="help-sm">${new Date(tx.createdAt).toLocaleString()}</p></div>
           <div class="text-right flex-shrink-0">
             <p class="font-mono text-[13px] mb-1">${tx.amount != null ? (tx.direction === "credit" ? "+" : "−") + fmtMoney(tx.amount, tx.currency) : ""}</p>
             ${statusPill(tx.status)}

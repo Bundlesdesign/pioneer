@@ -315,7 +315,7 @@ export default function AboutPage() {
 {/* ============ CTA BANNER ============ */}
 <section className="section-fade relative">
   <div className="max-w-[1400px] mx-auto px-6 md:px-12 py-20 md:py-24">
-    <div className="reveal flex flex-col lg:flex-row lg:items-center justify-between gap-8 lg:gap-10 px-8 py-12 sm:px-12 sm:py-16" style={{background: 'var(--forest)', color: 'var(--paper)'}}>
+    <div className="about-cta reveal flex flex-col lg:flex-row lg:items-center justify-between gap-8 lg:gap-10 px-8 py-12 sm:px-12 sm:py-16" style={{background: 'var(--forest)', color: 'var(--paper)'}}>
       <div className="max-w-xl">
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] mb-4" style={{color: 'var(--mint)'}}>006 — Join the ledger</p>
         <h2 className="font-serif font-medium text-3xl sm:text-4xl leading-tight">

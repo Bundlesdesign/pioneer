@@ -41,6 +41,9 @@ export default function DashboardPage() {
                 <div className="nav-item" data-section="transfer">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M7 7h13M7 7l4-4M7 7l4 4M17 17H4M17 17l-4-4M17 17l-4 4" /></svg> <span data-i18n="nav.transfer">Transfer</span>
                 </div>
+                <div className="nav-item" data-section="bills">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h5M8 16h8" /></svg> <span data-i18n="nav.bills">Bill pay</span>
+                </div>
                 {/*
       <div className="nav-item" data-section="withdraw">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 17v3h16v-3"/></svg> <span data-i18n="nav.withdraw">Withdraw</span>
@@ -310,6 +313,93 @@ export default function DashboardPage() {
                   </div>
                 </section>
 
+                {/* ===== Bill payments ===== */}
+                <section id="sec-bills" className="hidden">
+                  <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-5">
+                    <div>
+                      <h1 className="text-[24px] font-serif font-medium mb-1" data-i18n="bills.title">Bill payments</h1>
+                      <p className="text-muted2 text-[14px]" data-i18n="bills.sub">Request a one-time payment for a U.S. bill.</p>
+                    </div>
+                    <span className="pill pill-approved self-start sm:self-auto" data-i18n="bills.oneTime">One-time request</span>
+                  </div>
+
+                  <div id="billPaymentLockedNotice" className="hidden surface p-6 mb-5 text-center">
+                    <p className="font-serif text-[16px] mb-1" data-i18n="bills.lockedTitle">Bill payments are locked for now</p>
+                    <p className="help-sm max-w-sm mx-auto" data-i18n="bills.lockedCopy">Your account must be approved before you can submit a bill payment request.</p>
+                  </div>
+
+                  <div id="billPaymentActionArea">
+                    <div className="surface p-4 sm:p-5 mb-5 flex items-start gap-3">
+                      <span className="mt-0.5 text-[var(--gold)]" aria-hidden="true">ⓘ</span>
+                      <p className="help-sm" data-i18n="bills.disclaimer">Requests reserve funds and require team review. This app is not connected to external biller payment networks, so submitting a request does not pay your bill.</p>
+                    </div>
+
+                    <div id="billCurrencyNotice" className="hidden surface p-4 mb-5 text-[13px] text-muted2">
+                      U.S. bill-payment requests require a USD-denominated account.
+                    </div>
+
+                    <form id="billPaymentForm" className="surface p-5 mb-8 space-y-4">
+                      <div className="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <label htmlFor="billCategory" className="label-sm" data-i18n="bills.category">Bill category</label>
+                          <select required id="billCategory" className="input-field" defaultValue="">
+                            <option value="" disabled data-i18n="common.select">Select</option>
+                            <option value="electricity" data-i18n="bills.electricity">Electric utility</option>
+                            <option value="natural_gas" data-i18n="bills.gas">Natural gas</option>
+                            <option value="water_sewer" data-i18n="bills.water">Water / sewer</option>
+                            <option value="internet" data-i18n="bills.internet">Internet</option>
+                            <option value="mobile_phone" data-i18n="bills.phone">Mobile phone</option>
+                            <option value="credit_card" data-i18n="bills.creditCard">Credit card</option>
+                            <option value="mortgage_rent" data-i18n="bills.housing">Mortgage / rent</option>
+                            <option value="insurance" data-i18n="bills.insurance">Auto / home insurance</option>
+                            <option value="other" data-i18n="bills.other">Other</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label htmlFor="billBillerName" className="label-sm" data-i18n="bills.biller">Biller / company</label>
+                          <input required id="billBillerName" className="input-field" maxLength="64" minLength="2" placeholder="e.g. City Water Services" autoComplete="organization" />
+                        </div>
+                      </div>
+
+                      <div className="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <label htmlFor="billAccountNumber" className="label-sm" data-i18n="bills.account">Biller account number</label>
+                          <input required id="billAccountNumber" className="input-field" minLength="4" maxLength="32" pattern="[A-Za-z0-9-]{4,32}" autoComplete="off" />
+                        </div>
+                        <div>
+                          <label htmlFor="billZipCode" className="label-sm" data-i18n="bills.zip">Billing ZIP code</label>
+                          <input required id="billZipCode" className="input-field" inputMode="numeric" autoComplete="postal-code" maxLength="10" pattern="[0-9]{5}(-[0-9]{4})?" placeholder="12345" />
+                        </div>
+                      </div>
+
+                      <div className="grid sm:grid-cols-2 gap-4">
+                        <div>
+                          <label htmlFor="billAmount" className="label-sm" data-i18n="bills.amount">Amount (USD)</label>
+                          <input required id="billAmount" type="number" min="0.01" step="0.01" className="input-field" placeholder="0.00" />
+                          <p id="billAmountError" className="hidden error-sm"></p>
+                        </div>
+                        <div>
+                          <label htmlFor="billDueDate" className="label-sm" data-i18n="bills.dueDate">Bill due date (optional)</label>
+                          <input id="billDueDate" type="date" className="input-field" />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label htmlFor="billMemo" className="label-sm" data-i18n="bills.memo">Note (optional)</label>
+                        <input id="billMemo" className="input-field" maxLength="120" data-i18n-placeholder="bills.memoPlaceholder" placeholder="Add a note for the review team" />
+                      </div>
+
+                      <button id="billPaymentSubmit" type="submit" className="btn-primary font-medium text-[15px] py-3.5 w-full" data-i18n="bills.submit">Request bill payment</button>
+                      <div id="billPaymentAlert" className="hidden rounded px-4 py-3 text-[13px] font-medium"></div>
+                    </form>
+                  </div>
+
+                  <h2 className="font-serif text-[17px] mb-3" data-i18n="bills.history">Bill payment requests</h2>
+                  <div id="billPaymentHistory" className="surface divide-y divide-[var(--border)]">
+                    <p className="p-5 text-muted2 text-[13.5px] text-center" data-i18n="overview.empty">No activity yet.</p>
+                  </div>
+                </section>
+
                 {/* ===== Withdraw ===== */}
                 <section id="sec-withdraw" className="hidden">
                   <h1 className="text-[24px] font-serif font-medium mb-1" data-i18n="nav.withdraw">Withdraw</h1>
@@ -436,6 +526,7 @@ export default function DashboardPage() {
                         <option value="all" data-i18n="history.allTypes">All types</option>
                         <option value="deposit" data-i18n="history.tDeposit">Deposits</option>
                         <option value="transfer" data-i18n="history.tTransfer">Transfers</option>
+                        <option value="bill_payment" data-i18n="history.tBills">Bill payments</option>
                         <option value="withdrawal" data-i18n="history.tWithdrawal">Withdrawals</option>
                         <option value="card_application" data-i18n="history.tCard">Card applications</option>
                         <option value="loan_application" data-i18n="history.tLoan">Loan applications</option>
