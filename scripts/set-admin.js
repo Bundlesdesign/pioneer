@@ -12,7 +12,7 @@
 
 import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
@@ -41,9 +41,16 @@ function readLocalEnvValue(name) {
   return value.replace(/^(['"])(.*)\1$/, "$2");
 }
 
-const keyPath =
+const rawKeyPath =
   process.env.GOOGLE_APPLICATION_CREDENTIALS ||
-  process.env.GOOGLE_APPLICATION_CREDENTIALS_FILE;
+  process.env.GOOGLE_APPLICATION_CREDENTIALS_FILE ||
+  readLocalEnvValue("GOOGLE_APPLICATION_CREDENTIALS") ||
+  readLocalEnvValue("GOOGLE_APPLICATION_CREDENTIALS_FILE");
+const keyPath = rawKeyPath
+  ? isAbsolute(rawKeyPath)
+    ? rawKeyPath
+    : resolve(ROOT, rawKeyPath)
+  : "";
 const databaseURL =
   process.env.FIREBASE_DATABASE_URL ||
   process.env.VITE_FIREBASE_DATABASE_URL ||
@@ -53,9 +60,14 @@ const projectId =
   process.env.VITE_FIREBASE_PROJECT_ID ||
   readLocalEnvValue("VITE_FIREBASE_PROJECT_ID");
 
-if (!keyPath || !existsSync(keyPath)) {
+if (!keyPath) {
   throw new Error(
-    "Set GOOGLE_APPLICATION_CREDENTIALS to the path of your private service-account JSON file."
+    "Set GOOGLE_APPLICATION_CREDENTIALS in your shell or .env to the path of your private service-account JSON file."
+  );
+}
+if (!existsSync(keyPath)) {
+  throw new Error(
+    `Service-account JSON file not found at "${keyPath}". Check GOOGLE_APPLICATION_CREDENTIALS.`
   );
 }
 if (!databaseURL) {
