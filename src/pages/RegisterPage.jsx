@@ -299,6 +299,9 @@ export default function RegisterPage() {
     <p className="font-mono text-[11px] tracking-[0.22em] uppercase text-[var(--leaf)] mb-3">Account created</p>
     <h2 className="font-serif text-3xl tracking-tight mb-3">Welcome to PioneerBank, <span id="successFirstName" style={{color: 'var(--leaf)'}}>there</span>.</h2>
     <p className="text-sm text-[var(--forest)]/60 mb-7">Your account number has been generated. Keep it somewhere safe — you'll need it for transfers. Your account starts <strong>inactive</strong> until our team reviews and approves it.</p>
+    <p id="successVerificationNotice" className="hidden text-sm text-[var(--forest)]/70 mb-4">
+      A Firebase verification link was sent to <span id="successVerificationEmail" className="font-medium"></span>. Open the link to verify your email address.
+    </p>
     <p id="successEmailNotice" className="hidden text-sm text-[var(--error)] mb-5"></p>
 
     <div className="border border-[var(--line)] rounded-md p-5 mb-8" style={{background: 'var(--paper-2)'}}>
@@ -311,6 +314,8 @@ export default function RegisterPage() {
       </div>
     </div>
 
+    <button type="button" id="resendVerificationBtn" className="underline-hover text-sm font-medium mb-5" style={{color: 'var(--leaf)'}}>Resend verification email</button>
+    <p id="verificationResendStatus" className="text-xs text-[var(--forest)]/60 mb-5" role="status" aria-live="polite"></p>
     <Link to="/dashboard" className="sweep w-full flex items-center justify-center text-white text-sm font-medium tracking-wide py-3.5" style={{background: 'var(--forest)'}}>Go to your dashboard</Link>
   </div>
 </div>

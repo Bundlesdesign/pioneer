@@ -331,7 +331,7 @@ export default function DashboardPage() {
                   <div id="billPaymentActionArea">
                     <div className="surface p-4 sm:p-5 mb-5 flex items-start gap-3">
                       <span className="mt-0.5 text-[var(--gold)]" aria-hidden="true">ⓘ</span>
-                      <p className="help-sm" data-i18n="bills.disclaimer">Requests reserve funds and require team review. This app is not connected to external biller payment networks, so submitting a request does not pay your bill.</p>
+                      <p className="help-sm" data-i18n="bills.disclaimer">Requests reserve funds and require team review.</p>
                     </div>
 
                     <div id="billCurrencyNotice" className="hidden surface p-4 mb-5 text-[13px] text-muted2">

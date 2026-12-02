@@ -1,7 +1,8 @@
 import { app, firebaseConfigError, isFirebaseConfigured } from "../firebase.js";
 import {
     getAuth,
-    createUserWithEmailAndPassword
+    createUserWithEmailAndPassword,
+    sendEmailVerification
   } from "firebase/auth";
 import {
     getDatabase,
@@ -236,6 +237,8 @@ export function mountPage() {
     }
   
     // ---------- final submit ----------
+    let verificationUser = null;
+
     $('submitBtn').addEventListener('click', async () => {
       if(!validateStep1() ) { goToStep(1); return; }
       if(!validateStep2()) { goToStep(2); return; }
@@ -297,18 +300,33 @@ export function mountPage() {
           [`dakKeys/${uid}`]: generateDigitalAccessKey()
         });
 
-        let notificationError = "";
+        verificationUser = cred.user;
+        let verificationSent = false;
+        const emailWarnings = [];
+        try {
+          await sendEmailVerification(cred.user);
+          verificationSent = true;
+        } catch (error) {
+          console.error("Account was created, but Firebase verification email could not be sent:", error);
+          emailWarnings.push("We couldn't send the verification email. Try resending it or contact support.");
+        }
+
         try {
           await sendEmailNotification(cred.user, { type: "registration" });
         } catch (error) {
           console.error("Account was created, but its registration email could not be sent:", error);
-          notificationError = " Your account was created, but we couldn't send the confirmation email. Please contact support.";
+          emailWarnings.push("The account notification email could not be sent. Please contact support.");
         }
   
         $('successFirstName').textContent = profile.firstName || 'there';
         $('successAccountNumber').textContent = formatAccountNumber(accountNumber);
-        $('successEmailNotice').textContent = notificationError;
-        $('successEmailNotice').classList.toggle('hidden', !notificationError);
+        $('successVerificationEmail').textContent = email;
+        $('successVerificationNotice').classList.toggle('hidden', !verificationSent);
+        $('successEmailNotice').textContent = emailWarnings.join(" ");
+        $('successEmailNotice').classList.toggle('hidden', emailWarnings.length === 0);
+        $('verificationResendStatus').textContent = "";
+        $('resendVerificationBtn').disabled = false;
+        $('resendVerificationBtn').textContent = "Resend verification email";
         $('successOverlay').classList.add('show');
   
       } catch(err){
@@ -332,6 +350,30 @@ export function mountPage() {
       } finally {
         btn.disabled = false;
         label.textContent = 'Create account';
+      }
+    });
+
+    $('resendVerificationBtn').addEventListener('click', async () => {
+      if (!verificationUser) {
+        $('verificationResendStatus').textContent = "Create your account first to request a verification email.";
+        return;
+      }
+
+      const btn = $('resendVerificationBtn');
+      btn.disabled = true;
+      btn.textContent = "Sending…";
+      $('verificationResendStatus').textContent = "";
+      try {
+        await sendEmailVerification(verificationUser);
+        $('successVerificationEmail').textContent = verificationUser.email || "";
+        $('successVerificationNotice').classList.remove('hidden');
+        $('verificationResendStatus').textContent = "A new verification link has been sent.";
+      } catch (error) {
+        console.error("Could not resend Firebase verification email:", error);
+        $('verificationResendStatus').textContent = "Could not resend the verification email. Please wait a moment and try again.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Resend verification email";
       }
     });
   
