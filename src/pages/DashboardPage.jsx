@@ -31,7 +31,7 @@ export default function DashboardPage() {
                 <button id="closeDrawerBtn" className="lg:hidden text-muted2"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 6 6 18M6 6l12 12" /></svg></button>
               </div>
 
-              <nav className="flex-1 space-y-1" id="navList">
+              <nav className="flex-1 min-h-0 overflow-y-auto space-y-1" id="navList">
                 <div className="nav-item active" data-section="overview">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 12 12 3l9 9M5 10v10h14V10" /></svg> Overview
                 </div>
